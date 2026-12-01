@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>LAPETOS PHARMACY — Counter Poster (A4)</title>
+<style>
+  @page { size: A4 portrait; margin: 0; }
+
+  * { box-sizing: border-box; }
+
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    color: #0f231d;
+    background: #fff;
+  }
+
+  .sheet {
+    width: 210mm;
+    height: 297mm;
+    padding: 14mm 15mm;
+    display: flex;
+    flex-direction: column;
+    border-top: 6mm solid #0a3b2f;
+  }
+
+  /* ---------- head ---------- */
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8mm;
+    padding-bottom: 5mm;
+    border-bottom: 0.8mm solid #0a3b2f;
+  }
+  .eyebrow {
+    margin: 0 0 2mm;
+    font-size: 7.5pt;
+    font-weight: 700;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: #0e6f57;
+  }
+  .name {
+    margin: 0;
+    font-size: 29pt;
+    font-weight: 800;
+    letter-spacing: -.02em;
+    line-height: 1.05;
+  }
+  .legal {
+    margin: 2mm 0 0;
+    font-size: 8pt;
+    color: #5b7067;
+  }
+  .work {
+    margin: 3mm 0 0;
+    font-size: 8pt;
+    color: #5b7067;
+    line-height: 1.5;
+    max-width: 78mm;
+  }
+
+  /* ---------- qr block ---------- */
+  .qrwrap {
+    flex: 0 0 auto;
+    text-align: center;
+  }
+  .qrwrap {
+    width: 68mm;
+    flex: 0 0 68mm;
+  }
+  .qrwrap img {
+    display: block;
+    width: 68mm;
+    height: 68mm;
+    margin: 0 auto;
+  }
+  .qrlabel {
+    width: 100%;
+    text-align: center !important;
+    margin: 3mm 0 0;
+    font-size: 7pt;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: #0e6f57;
+    text-align: center;
+  }
+
+  /* ---------- scan line ---------- */
+  .scanline {
+    margin-top: 7mm;
+    padding: 4.5mm 6mm;
+    background: #e8f4ef;
+    border: 0.4mm solid #c8e5da;
+    border-radius: 2mm;
+    text-align: center;
+  }
+  .scanline p { margin: 0; }
+  .scan-hi {
+    font-size: 12pt;
+    font-weight: 700;
+  }
+  .scan-en {
+    font-size: 8pt;
+    color: #3c5a51;
+    margin-top: 1.2mm !important;
+  }
+  .scan-url {
+    margin-top: 2mm !important;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10pt;
+    font-weight: 700;
+    color: #0a3b2f;
+    word-break: break-all;
+  }
+
+  /* ---------- data grid ---------- */
+  .grid {
+    margin-top: 7mm;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7mm;
+  }
+  .block h2 {
+    margin: 0 0 2.5mm;
+    font-size: 7pt;
+    font-weight: 700;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    color: #5b7067;
+    border-bottom: 0.3mm solid #dfe8e3;
+    padding-bottom: 1.5mm;
+  }
+
+  .lic {
+    display: flex;
+    justify-content: space-between;
+    gap: 4mm;
+    padding: 2.2mm 0;
+    border-bottom: 0.25mm dashed #dfe8e3;
+    font-size: 8.5pt;
+  }
+  .lic:last-child { border-bottom: 0; }
+  .lic .f {
+    flex: 0 0 20mm;
+    font-size: 6.8pt;
+    font-weight: 700;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    color: #5b7067;
+    padding-top: 0.6mm;
+  }
+  .lic .n {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 700;
+    text-align: right;
+    word-break: break-all;
+    font-size: 8.5pt;
+  }
+
+  .gstin {
+    margin: 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12pt;
+    font-weight: 700;
+    letter-spacing: .05em;
+  }
+  .mini { margin: 1.5mm 0 0; font-size: 7.5pt; color: #5b7067; }
+
+  .pharm { margin: 0 0 1.5mm; font-size: 11pt; font-weight: 700; }
+  .addr { margin: 0; font-size: 8pt; line-height: 1.5; color: #33443f; }
+
+  /* ---------- what you can verify ---------- */
+  .verify {
+    margin-top: 9mm;
+    padding-top: 6mm;
+    border-top: 0.3mm solid #dfe8e3;
+  }
+  .verify h2 {
+    margin: 0 0 4mm;
+    font-size: 7pt;
+    font-weight: 700;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    color: #5b7067;
+  }
+  .verify ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6mm 8mm;
+  }
+  .verify li {
+    font-size: 8.5pt;
+    line-height: 1.45;
+    padding-left: 5mm;
+    position: relative;
+  }
+  .verify li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 1.6mm;
+    width: 2.2mm;
+    height: 2.2mm;
+    border-radius: 50%;
+    background: #0e6f57;
+  }
+  .verify li strong { display: block; font-size: 8.5pt; }
+  .verify li span { font-size: 7pt; color: #5b7067; }
+
+  /* ---------- conditions ---------- */
+  .note {
+    margin-top: auto;
+    padding-top: 6mm;
+    background: #fff;
+    border-top: 0.3mm solid #dfe8e3;
+    display: flex;
+    justify-content: space-between;
+    gap: 8mm;
+    align-items: flex-end;
+  }
+  .note p { margin: 0; font-size: 6.8pt; color: #6a7d75; line-height: 1.55; }
+  .note .right { text-align: right; white-space: nowrap; }
+  .note strong { color: #0a3b2f; }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <div class="head">
+    <div>
+      <p class="eyebrow">UP FSDA Compliance · औषधि लाइसेंस</p>
+      <p class="name">LAPETOS<br>PHARMACY</p>
+      <p class="legal">LAPETOS HEALTH CARE PRIVATE LIMITED · Private Limited Company</p>
+      <p class="work">
+        Licensed premises: N.H. Plot No-03/N.H.-01, Sector-3, Awadh Vihar Yojna,
+        Sultanpur Road, Lucknow, Uttar Pradesh - 226029
+      </p>
+    </div>
+    <div class="qrwrap">
+      <img src="lapetos-counter-qr.png" alt="QR code: https://lapetos-fsda.vercel.app" />
+      <p class="qrlabel">Scan to verify</p>
+    </div>
+  </div>
+
+  <div class="scanline">
+    <p class="scan-hi">जानकारी देखने के लिए QR कोड स्कैन करें</p>
+    <p class="scan-en">Scan the QR code to view licences, registered pharmacist, medicine stock and PTR–PTC list</p>
+    <p class="scan-url">https://lapetos-fsda.vercel.app</p>
+  </div>
+
+  <div class="grid">
+    <div class="block">
+      <h2>Drug licences</h2>
+      <div class="lic"><span class="f">Form 20</span><span class="n">RLF20UP2026008572</span></div>
+      <div class="lic"><span class="f">Form 21</span><span class="n">RLF21UP2026008573</span></div>
+      <div class="lic"><span class="f">Form 20F</span><span class="n">RLF20F2026UP000083</span></div>
+
+      <h2 style="margin-top:6mm">GSTIN</h2>
+      <p class="gstin">09AAECL7294A2ZE</p>
+      <p class="mini">File No. UP/RL/F19/2026/10524 · Site ID UP0130429</p>
+    </div>
+
+    <div class="block">
+      <h2>Registered pharmacist</h2>
+      <p class="pharm">Mr. Harish Chandra Yadav</p>
+      <p class="mini">D.Pharma · Member ID 20264571111</p>
+      <p class="mini">Uttar Pradesh Pharmacy Council</p>
+
+      <h2 style="margin-top:6mm">Issuing authority</h2>
+      <p class="addr">
+        Lucknow Division, Food Safety and Drug Administration,<br>
+        Office of the Commissioner, Lucknow, Uttar Pradesh - 226001
+      </p>
+    </div>
+  </div>
+
+  <div class="verify">
+    <h2>इस पेज पर उपलब्ध · Available on this page</h2>
+    <ul>
+      <li><strong>Drug licences</strong><span>Form 20, 21, 20F — number, scope, validity</span></li>
+      <li><strong>Registered pharmacist</strong><span>Name, D.Pharma, Member ID, on-duty status</span></li>
+      <li><strong>Medicine stock</strong><span>Weekly-refreshed availability list</span></li>
+      <li><strong>PTR &amp; PTC price list</strong><span>Purchase vs selling price per medicine</span></li>
+    </ul>
+  </div>
+
+  <div class="note">
+    <p>
+      यह पोस्टर UP FSDA सर्कुलर संख्या <strong>FSDA/OC/2026-27/3208</strong> के अंतर्गत प्रकाशित है।<br>
+      Published under UP FSDA Circular No. FSDA/OC/2026-27/3208. All three licences are
+      valid till 14 April 2031. Licences are also displayed at the billing counter.
+    </p>
+    <p class="right">
+      Licences updated<br>
+      <strong>01 December 2026</strong>
+    </p>
+  </div>
+
+</div>
+</body>
+</html>
