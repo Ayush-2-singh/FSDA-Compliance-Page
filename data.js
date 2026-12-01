@@ -178,7 +178,7 @@ var PHARMACY = {
   ],
 
   /* ---------- misc ---------- */
-  publicUrl: "https://lapetos-pharmacy.example.com/fsda",
+  publicUrl: "https://lapetos-fsda.vercel.app",
   phone: "+91 00000 00000",
   email: "compliance@lapetos.example.com",
   nodalOfficer: "Mr. Devendra Singh (Director)",
