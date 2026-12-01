@@ -26,7 +26,7 @@
     </div>
 
     <div class="head-qr">
-      <canvas id="qrMini" width="96" height="96" aria-label="QR code for this page"></canvas>
+      <img id="qrMini" src="lapetos-counter-qr.png" alt="QR code linking to this compliance page" />
       <span class="head-qr-cap">Scan<br>to verify</span>
     </div>
   </div>
@@ -122,36 +122,52 @@
     </section>
   </div>
 
-  <!-- ================= STOCK / PTR-PTC ================= -->
+  <!-- ================= STOCK / PTR–MRP ================= -->
   <section class="card" id="stockCard">
     <div class="card-head">
       <div>
         <h2>Medicine stock &amp; price list · दवा स्टॉक</h2>
         <p class="card-note">
-          Medicine, brand, generic, manufacturer, purchase price (PTR), selling price (PTC) and
-          current availability. Refreshed every 7 days.
+          Item, generic name, outlet, quantity, purchase price (PTR), MRP and expiry, refreshed
+          every 7 days. Use the filters to find an item.
         </p>
       </div>
       <div class="refresh-badge" id="refreshBadge">—</div>
     </div>
+
+    <div class="filters">
+      <input id="stockSearch" class="filter-input" type="search"
+             placeholder="Search item or generic name…" aria-label="Search stock" />
+      <select id="outletFilter" class="filter-select" aria-label="Filter by outlet"></select>
+      <select id="typeFilter" class="filter-select" aria-label="Filter by item type"></select>
+      <label class="filter-check">
+        <input type="checkbox" id="nearExpiryOnly" /> Near expiry only
+      </label>
+    </div>
+
+    <p class="stock-count" id="stockCount">—</p>
 
     <div class="table-scroll">
       <table>
         <thead>
           <tr>
             <th>#</th>
-            <th>Medicine / Brand</th>
+            <th>Item / Brand</th>
             <th>Generic name</th>
-            <th>Manufacturer</th>
-            <th>Pack</th>
+            <th>Outlet</th>
+            <th class="num">Qty</th>
             <th class="num">PTR (₹)</th>
-            <th class="num">PTC (₹)</th>
             <th class="num">MRP (₹)</th>
-            <th>Stock</th>
+            <th>Expiry</th>
+            <th>Status</th>
           </tr>
         </thead>
         <tbody id="stockBody"></tbody>
       </table>
+    </div>
+
+    <div class="load-more">
+      <button class="btn btn-ghost" id="loadMoreBtn" type="button">Show more items</button>
     </div>
 
     <p class="stamp" id="stockStamp"></p>
@@ -178,7 +194,7 @@
           <p class="poster-legal" id="posterLegal"></p>
         </div>
         <div class="poster-qr">
-          <canvas id="qrPoster" width="260" height="260" aria-label="QR code for this compliance page"></canvas>
+          <img id="qrPoster" src="lapetos-counter-qr.png" alt="QR code linking to this compliance page" />
         </div>
       </div>
 
@@ -233,6 +249,7 @@
 </footer>
 
 <script src="data.js"></script>
+<script src="stock.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -482,7 +482,59 @@ dl.kv dd { margin: 0; font-weight: 600; text-align: right; max-width: 62%; }
 .refresh-badge.warn { background: var(--amber-soft); color: var(--amber); }
 .refresh-badge.bad { background: var(--red-soft); color: var(--red); }
 
-.table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+/* filters */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin: 4px 0 0;
+}
+.filter-input,
+.filter-select {
+  font: inherit;
+  font-size: .85rem;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--ink);
+}
+.filter-input { flex: 1 1 240px; min-width: 0; }
+.filter-input:focus,
+.filter-select:focus {
+  outline: 2px solid rgba(14, 111, 87, .25);
+  border-color: var(--brand);
+}
+.filter-select { flex: 0 1 auto; max-width: 100%; }
+.filter-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: .82rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.filter-check input { accent-color: var(--brand); width: 15px; height: 15px; }
+
+.stock-count {
+  margin: 12px 0 0;
+  font-size: .78rem;
+  color: var(--muted);
+}
+
+.load-more { margin-top: 14px; text-align: center; }
+.btn-ghost {
+  background: #fff;
+  color: var(--brand-dark);
+  border: 1px solid var(--line);
+  margin-bottom: 0;
+}
+.btn-ghost:hover { background: var(--brand-soft); border-color: var(--brand); }
+
+.expiry-near { color: var(--amber); font-weight: 700; }
+
+.table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-top: 10px; }
 
 table {
   width: 100%;
@@ -708,7 +760,8 @@ td .brandline { display: block; color: var(--muted); font-size: .78rem; }
     padding: 12px 0;
   }
   .mark { background: #fff; border: 1px solid #000; color: #000; }
-  .head-qr-cap, .head-gst, .btn, .hint, .poster-tools .section-note { display: none; }
+  .head-qr-cap, .head-gst, .btn, .hint, .poster-tools .section-note,
+  .filters, .load-more, .filter-check { display: none !important; }
   .card { box-shadow: none; border: 1px solid #b9b9b9; break-inside: avoid; }
   .poster { box-shadow: none; border: 0; }
   a { color: #000; text-decoration: none; }

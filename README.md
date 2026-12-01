@@ -1,94 +1,126 @@
 # LAPETOS PHARMACY — FSDA Compliance Page
 
 Static frontend (no build step, no server). Open `index.html` or host the folder anywhere
-(GitHub Pages, Netlify, Vercel, or any cPanel hosting).
+(Vercel / GitHub Pages / any static hosting).
 
 ```
-index.html   page structure
-styles.css   styling + A4 print rules
-data.js      ALL data — licences, pharmacist, stock, PTR/PTC, issues
-app.js       renders data.js into the page, QR codes, duty + refresh status
+index.html          page structure
+styles.css          styling + A4 print rules
+data.js             licences, company, pharmacist, rules, mismatches
+stock.js            GENERATED medicine stock (do not hand-edit)
+app.js              renders the page, filters, QR codes, duty + refresh status
+build-stock.py      regenerates stock.js from an outlet inventory .xls
+poster-print.html   source for the A4 counter poster
+lapetos-counter-qr.png / lapetos-counter-poster.pdf   print artefacts
 ```
+
+Live: https://lapetos-fsda.vercel.app
 
 ---
 
-## 1. Set the real URL first
+## Weekly stock refresh (every 7 days)
 
-In `data.js`, replace:
+The audit export is an `.xls` from the outlet inventory system. Regenerate rather than editing
+2,000 rows by hand:
 
-```js
-publicUrl: "https://lapetos-pharmacy.example.com/fsda",
+```bash
+pip install xlrd==2.0.1
+python3 build-stock.py "/path/to/outlet-inventory-YYYY-MM-DD.xls"
 ```
 
-with the live address of this page. The QR codes are generated from this value, so it must be
-the final URL. Until it is set, the QR points at a placeholder.
+That rewrites `stock.js`. Then in `data.js` set:
 
-Also replace `phone`, `email`, `nodalOfficer` and `lastPublished`.
+```js
+stockUpdated: "YYYY-MM-DD",   // today
+lastPublished: "YYYY-MM-DD",
+```
 
-## 2. Weekly stock refresh (every 7 days)
+and commit. Vercel redeploys on push.
 
-1. Export the sheet from Excel.
-2. Replace the `stock: [ ... ]` array in `data.js`. Keep the column keys:
-   `medicine, brand, generic, manufacturer, pack, ptr, ptc, mrp, stock`.
-3. Set `stockUpdated: "YYYY-MM-DD"` to today's date.
-4. Set `stockIsSample: false` to remove the sample-data note.
-5. Update `lastPublished`, then push / redeploy.
+Expected columns in the sheet: `OutletCode, OutletName, Type, ItemName, Quantity, MRP,
+PurchaseRate, ExpiryDateISO, ExpiryBand`. `ItemName` is `"BRAND · Generic"`.
 
-The page computes freshness automatically:
+The page computes freshness itself:
 - ≤ 7 days → "Refreshed N days ago"
 - 8–10 days → amber "Refresh overdue"
 - > 10 days → red "Overdue"
 
-## 3. Printing the counter poster
+### How expiry is shown
 
-Open the page → **Print A4 poster**. Only the poster sheet prints, at 210 × 297 mm.
-Print at 100% scale (do not let the browser shrink to fit), on A4 or A3, and laminate.
+- `band = expired` → **excluded** from the published list and counted in the note
+  ("N expired batches quarantined"). Expired stock must not be saleable stock.
+- `band = near` → shown first, amber "Near expiry" pill.
+- Otherwise quantity ≤ 10 shows "Low stock".
+
+### Column mapping
+
+| Sheet | Page |
+|---|---|
+| `ItemName` before `·` | Item / Brand |
+| `ItemName` after `·` | Generic name |
+| `OutletCode` (+ name) | Outlet |
+| `Quantity` | Qty |
+| `PurchaseRate` | **PTR (₹)** |
+| `MRP` | **MRP (₹)** |
+| `ExpiryDateISO` | Expiry |
+
+There is **no PTC column** in the export, so the page publishes PTR and MRP. If the hospital
+wants a true PTC (price to customer) column, that value must be supplied by billing — it cannot
+be derived from MRP.
+
+---
+
+## Counter poster
+
+Open the page → **Print A4 poster**, or print `lapetos-counter-poster.pdf` directly.
+
+- Print at **100% / Actual size** (not "Fit to page"), A4, colour.
+- QR prints ~68 mm. For ≥ 80 mm, print the same PDF on A3 (QR ~96 mm).
+- The PDF embeds the QR as an image — no internet needed at print time.
+- Regenerate after changing the address, licences or domain: edit `poster-print.html`, then
+  `chrome --headless --print-to-pdf=lapetos-counter-poster.pdf --no-pdf-header-footer poster-print.html`.
 
 ---
 
 ## Compliance document checklist
 
-### A. Already held (data used on this page)
+### Held and published on this page
 
-| # | Document | Details captured |
-|---|----------|------------------|
-| 1 | GST Registration Certificate — Form GST REG-06 | GSTIN `09AAECL7294A2ZE`, legal name, trade name, registration date 07/03/2026, approving officer |
+| # | Document | Details |
+|---|----------|---------|
+| 1 | GST Registration Certificate — Form GST REG-06 | GSTIN `09AAECL7294A2ZE`, registered 07/03/2026, Regular, Lucknow Sector-1 |
 | 2 | Drug Licence — **Form 20** | `RLF20UP2026008572`, issued 15-Apr-2026, valid to 14-Apr-2031 |
 | 3 | Drug Licence — **Form 21** | `RLF21UP2026008573`, issued 15-Apr-2026, valid to 14-Apr-2031 |
-| 4 | Drug Licence — **Form 20F** | `RLF20F2026UP000083`, issued 15-Apr-2026, valid to 14-Apr-2031 — **pharmacist name blank** |
+| 4 | Drug Licence — **Form 20F** | `RLF20F2026UP000083`, issued 15-Apr-2026, valid to 14-Apr-2031 |
 
-### B. Must be shown / kept ready for inspection
+Licensed premises (single address used across the page and poster):
+`03/N H-01, Avadh Vihar Yojna Sector-7, Vrindavan Yojna, Lucknow, Uttar Pradesh - 226029`
 
-- [ ] **Printed licence copies** displayed prominently at the premises (Form 20, 21, 20F).
-- [ ] **Photograph of the registered pharmacist** — Mr. Harish Chandra Yadav — on this page
-      (currently a placeholder; add `photoAvailable: true` and `photoUrl` in `data.js`).
+### Still to arrange
+
+- [ ] **Photograph of the registered pharmacist** — Mr. Harish Chandra Yadav. Currently a
+      placeholder; set `photoAvailable: true` and `photoUrl` in `data.js`.
 - [ ] **Pharmacist registration certificate** (UP Pharmacy Council, Member ID `20264571111`)
-      and its renewal receipt, kept on the premises.
-- [ ] **Amendment application for Form 20F** — the issued licence carries no pharmacist name at
-      Point 4. File a written correction request with the Licensing Authority, Lucknow Division,
-      and keep the acknowledgement.
-- [ ] **GST address correction / additional place of business** — GST shows Sector-7, Vrindavan
-      Yojna; the drug licences show Sector-3, Awadh Vihar Yojna. Either amend the GST registration
-      or add this premises as an additional place of business.
-- [ ] **Sale records** — cash/credit memos for every purchase from licensed dealers, and bills
-      for every retail sale.
-- [ ] **Prescription register** for Schedule H, H1 and X drugs, and the Schedule X separate
-      register with the pharmacist's signature.
-- [ ] **PTR–PTC list** matching the stock table on this page.
-- [ ] **Stock register / expiry register** with the 7-day refresh log (screenshots or dated
-      exports of this page count as evidence of publication).
-- [ ] **Staff change intimation** — any change of qualified staff reported to the Licensing
-      Authority within one month.
-- [ ] **QR code printed** at the billing counter, minimum 8 × 8 cm, with the URL readable beneath it.
+      and its renewal receipt, kept at the premises.
+- [ ] **Form 20F amendment** — Point 4 of the printed licence carries no pharmacist name.
+      File a written correction with the Licensing Authority, Lucknow Division, and keep the
+      acknowledgement.
+- [ ] **Printed licence copies** displayed prominently at the counter.
+- [ ] **Sale records** — cash/credit memos for every purchase; bill for every retail sale.
+- [ ] **Prescription register** for Schedule H / H1, and the separate Schedule X register
+      with the pharmacist's signature.
+- [ ] **Stock + expiry register** with the 7-day refresh log (dated exports of this page count
+      as proof of publication).
+- [ ] **Staff change intimation** within one month of any change of qualified staff.
+- [ ] **QR code at the billing counter**, minimum 8 × 8 cm, URL readable beneath it.
 
-### C. Keep in mind (licence conditions)
+### Licence conditions to keep in mind
 
-- Licence stays valid until suspended or cancelled; compliance is re-checked at least every 3 years.
+- Valid until suspended or cancelled; compliance re-checked at least every 3 years.
 - Licence display in a public-facing position is mandatory.
 - Qualified-staff changes: report within 1 month.
 - No purchase, storage or sale without a memo from a licensed dealer/manufacturer.
-- Constitution changes must be intimated in writing, else the licence is treated as valid for only
-  3 months.
+- Constitution changes must be intimated in writing, else the licence is valid for only 3 months.
 
 ---
 

@@ -47,7 +47,7 @@
   set("tradeName", P.tradeName);
   set("subtitle", P.subtitle);
   set("pharmacyMark", P.mark);
-  set("headAddress", P.licenceAddress);
+  set("headAddress", P.premisesAddress);
   set("headGstin", P.gstin);
   set("circularNo", P.circular);
   set("circularNo2", P.circular);
@@ -239,12 +239,11 @@
       card.appendChild(ul);
     }
 
-    if (l.pharmacistMissing) {
-      var warn = document.createElement("p");
-      warn.className = "licence-warn";
-      warn.textContent =
-        "Pharmacist name is blank in the issued licence — shown as MISSING until amended by the Licensing Authority.";
-      card.appendChild(warn);
+    if (l.note) {
+      var note = document.createElement("p");
+      note.className = "licence-warn";
+      note.textContent = l.note;
+      card.appendChild(note);
     }
 
     licenceList.appendChild(card);
@@ -272,51 +271,159 @@
   }
 
   set("stockStamp",
-    (P.stockIsSample ? "Rows below are sample format rows — replace them with your Excel export. " : "") +
-    "Stock last verified on " + fmtDate(P.stockUpdated) + ". Next refresh due by " + fmtDateObj(nextDue) + ".");
+    "Stock last verified on " + fmtDate(P.stockUpdated) + ". Next refresh due by " +
+    fmtDateObj(nextDue) + ". " + P.stockNote);
   set("stockUpdatedFooter", fmtDate(P.stockUpdated));
   set("lastPublished", fmtDate(P.lastPublished));
 
-  /* ---------------- stock table ---------------- */
+  /* ---------------- stock table (stock.js) ---------------- */
+  var S = window.STOCK;
   var tbody = $("stockBody");
-  var stockPill = { "in stock": "pill-ok", "low stock": "pill-low", "out of stock": "pill-out" };
+  var PAGE_SIZE = 60;
+  var shown = 0;
+  var filtered = [];
 
-  P.stock.forEach(function (row, i) {
-    var tr = document.createElement("tr");
+  // rows: [brand, generic, type, outletCode, outletName, qty, ptr, mrp, expiry, band]
+  var items = (S && S.rows ? S.rows : []).filter(function (r) {
+    return r[9] !== "expired"; // expired batches are quarantined, not for sale
+  });
 
-    function cell(text, cls) {
-      var td = document.createElement("td");
-      if (cls) td.className = cls;
-      td.textContent = text;
-      tr.appendChild(td);
-      return td;
+  items.sort(function (a, b) {
+    if (a[9] !== b[9]) return a[9] === "near" ? -1 : 1;
+    return a[0].localeCompare(b[0]);
+  });
+
+  var expiredCount = (S && S.rows ? S.rows.length : 0) - items.length;
+
+  /* filter controls */
+  var searchEl = $("stockSearch");
+  var outletEl = $("outletFilter");
+  var typeEl = $("typeFilter");
+  var nearEl = $("nearExpiryOnly");
+
+  if (S && S.meta && S.meta.outlets) {
+    var allOpt = document.createElement("option");
+    allOpt.value = "";
+    allOpt.textContent = "All outlets (" + S.meta.outlets.length + ")";
+    outletEl.appendChild(allOpt);
+    S.meta.outlets.forEach(function (o) {
+      var opt = document.createElement("option");
+      opt.value = o[0];
+      opt.textContent = o[1] ? o[0] + " · " + o[1] : o[0];
+      outletEl.appendChild(opt);
+    });
+  }
+
+  [["", "All items"], ["medicine", "Medicines"], ["consumable", "Consumables"]].forEach(function (t) {
+    var opt = document.createElement("option");
+    opt.value = t[0];
+    opt.textContent = t[1];
+    typeEl.appendChild(opt);
+  });
+
+  function applyFilters() {
+    var q = searchEl.value.trim().toLowerCase();
+    var outlet = outletEl.value;
+    var type = typeEl.value;
+    var near = nearEl.checked;
+
+    filtered = items.filter(function (r) {
+      if (outlet && r[3] !== outlet) return false;
+      if (type && r[2] !== type) return false;
+      if (near && r[9] !== "near") return false;
+      if (q) {
+        var hay = (r[0] + " " + r[1] + " " + r[4]).toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+
+    tbody.innerHTML = "";
+    shown = 0;
+    renderMore();
+  }
+
+  function statusFor(r) {
+    if (r[9] === "near") return { cls: "pill-low", text: "Near expiry" };
+    if (r[5] <= 10) return { cls: "pill-low", text: "Low stock" };
+    return { cls: "pill-ok", text: "Available" };
+  }
+
+  function renderMore() {
+    var end = Math.min(shown + PAGE_SIZE, filtered.length);
+
+    for (var i = shown; i < end; i++) {
+      var r = filtered[i];
+      var tr = document.createElement("tr");
+
+      function cell(text, cls) {
+        var td = document.createElement("td");
+        if (cls) td.className = cls;
+        td.textContent = text;
+        tr.appendChild(td);
+        return td;
+      }
+
+      cell(String(i + 1), "idx");
+
+      var nameCell = cell(r[0]);
+      if (r[2] === "consumable") {
+        var kind = document.createElement("span");
+        kind.className = "brandline";
+        kind.textContent = "Consumable";
+        nameCell.appendChild(kind);
+      }
+      if (r[4] && r[4] !== r[3]) {
+        var outSpan = document.createElement("span");
+        outSpan.className = "brandline";
+        outSpan.textContent = r[4];
+        nameCell.appendChild(outSpan);
+      }
+
+      cell(r[1] || "—");
+      cell(r[3]);
+      cell(String(r[5]), "num");
+      cell(money(r[6]), "num");
+      cell(money(r[7]), "num");
+      cell(fmtDate(r[8]), r[9] === "near" ? "expiry-near" : "");
+
+      var st = statusFor(r);
+      var statusTd = document.createElement("td");
+      var pill = document.createElement("span");
+      pill.className = "pill " + st.cls;
+      pill.textContent = st.text;
+      statusTd.appendChild(pill);
+      tr.appendChild(statusTd);
+
+      tbody.appendChild(tr);
     }
 
-    cell(String(i + 1), "idx");
+    shown = end;
+    updateCount();
+  }
 
-    var nameCell = cell(row.medicine);
-    var brandSpan = document.createElement("span");
-    brandSpan.className = "brandline";
-    brandSpan.textContent = row.brand;
-    nameCell.appendChild(brandSpan);
+  function updateCount() {
+    var label = "Showing " + shown + " of " + filtered.length + " items";
+    if (filtered.length !== items.length) label += " (filtered from " + items.length + ")";
+    label += " · near-expiry items listed first";
+    if (expiredCount) {
+      label += " · " + expiredCount + " expired batch" + (expiredCount === 1 ? "" : "es") +
+        " quarantined and excluded";
+    }
+    set("stockCount", label);
 
-    cell(row.generic);
-    cell(row.manufacturer);
-    cell(row.pack);
-    cell(money(row.ptr), "num");
-    cell(money(row.ptc), "num");
-    cell(money(row.mrp), "num");
+    var btn = $("loadMoreBtn");
+    btn.hidden = shown >= filtered.length;
+    btn.textContent = "Show more items (" + (filtered.length - shown) + " left)";
+  }
 
-    var statusTd = document.createElement("td");
-    var pill = document.createElement("span");
-    var key = String(row.stock).toLowerCase();
-    pill.className = "pill " + (stockPill[key] || "pill-low");
-    pill.textContent = row.stock;
-    statusTd.appendChild(pill);
-    tr.appendChild(statusTd);
-
-    tbody.appendChild(tr);
+  [searchEl, outletEl, typeEl, nearEl].forEach(function (el) {
+    el.addEventListener("input", applyFilters);
+    el.addEventListener("change", applyFilters);
   });
+  $("loadMoreBtn").addEventListener("click", renderMore);
+
+  applyFilters();
 
   /* ---------------- checklist ---------------- */
   var cl = $("checklist");
@@ -370,7 +477,7 @@
   set("posterGstin", P.gstin);
   set("posterPharmacist", ph.name);
   set("posterPharmacistMeta", ph.qualification + " · Member ID " + ph.memberId);
-  set("posterAddress", P.licenceAddress);
+  set("posterAddress", P.premisesAddress);
   set("posterUrl", P.publicUrl.replace(/^https?:\/\//, ""));
   set("posterUpdated", "Page last updated " + fmtDate(P.lastPublished) + ".");
 
@@ -389,62 +496,8 @@
   });
 
   /* ---------------- QR codes ---------------- */
-  var CDN = [
-    "https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js",
-    "https://unpkg.com/qrcode@1.5.3/build/qrcode.min.js"
-  ];
-
-  function drawQr() {
-    var targets = [
-      { el: $("qrMini"), size: 84, margin: 0 },
-      { el: $("qrPoster"), size: 260, margin: 1 }
-    ];
-
-    targets.forEach(function (t) {
-      if (!t.el) return;
-      window.QRCode.toCanvas(t.el, P.publicUrl, {
-        width: t.size,
-        margin: t.margin,
-        errorCorrectionLevel: "M",
-        color: { dark: "#0a3b2f", light: "#ffffff" }
-      }, function (err) {
-        if (err) qrFallback(t.el);
-      });
-    });
-  }
-
-  function qrFallback(canvas) {
-    var ctx = canvas.getContext("2d");
-    var w = canvas.width, h = canvas.height;
-    ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = "#a8231c";
-    ctx.font = "bold " + Math.round(w / 14) + "px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText("QR unavailable", w / 2, h / 2 - 6);
-    ctx.fillStyle = "#5b7067";
-    ctx.font = Math.round(w / 20) + "px sans-serif";
-    ctx.fillText("Use the printed URL", w / 2, h / 2 + w / 16);
-  }
-
-  function loadScript(i) {
-    if (i >= CDN.length) {
-      qrFallback($("qrMini"));
-      qrFallback($("qrPoster"));
-      return;
-    }
-    var s = document.createElement("script");
-    s.src = CDN[i];
-    s.async = true;
-    s.onload = function () {
-      if (window.QRCode) drawQr(); else loadScript(i + 1);
-    };
-    s.onerror = function () { loadScript(i + 1); };
-    document.head.appendChild(s);
-  }
-
-  if (window.QRCode) drawQr(); else loadScript(0);
+  // Served as a pre-rendered PNG (lapetos-counter-qr.png) so the page needs no
+  // CDN, no JavaScript dependency and prints without a network connection.
 
   /* ---------------- poster print ---------------- */
   var printBtn = $("printPosterBtn");
