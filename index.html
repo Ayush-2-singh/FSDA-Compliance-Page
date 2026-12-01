@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>LAPETOS PHARMACY — FSDA Compliance Page</title>
+<meta name="description" content="Public statutory disclosure of drug licences, registered pharmacist, medicine stock and PTR/PTC pricing for LAPETOS PHARMACY, Lucknow, as required by UP FSDA." />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<!-- ================= HEADER ================= -->
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <div class="brand">
+      <span class="mark" id="pharmacyMark">LP</span>
+      <div class="brand-text">
+        <h1 id="tradeName">LAPETOS PHARMACY</h1>
+        <p class="sub" id="subtitle">FSDA Compliance Page</p>
+      </div>
+    </div>
+
+    <div class="head-meta">
+      <p class="head-addr" id="headAddress"></p>
+      <p class="head-gst">GSTIN <strong id="headGstin">—</strong></p>
+    </div>
+
+    <div class="head-qr">
+      <canvas id="qrMini" width="96" height="96" aria-label="QR code for this page"></canvas>
+      <span class="head-qr-cap">Scan<br>to verify</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ================= STATUTORY NOTICE ================= -->
+  <section class="notice">
+    <strong>Statutory public disclosure.</strong>
+    Published under UP FSDA Circular No. <span id="circularNo">—</span> (in force from
+    <span id="circularDate">—</span>). Licence, pharmacist, stock and price details below are
+    maintained by the pharmacy and may be verified against the records held at the licensed premises.
+  </section>
+
+  <!-- ================= MISMATCH ALERTS ================= -->
+  <section id="issueSection" aria-labelledby="issueHeading">
+    <h2 class="section-title" id="issueHeading">Points requiring attention</h2>
+    <div id="issueList" class="issue-list"></div>
+  </section>
+
+  <!-- ================= PHARMACIST + COMPANY ================= -->
+  <div class="grid-2">
+
+    <section class="card">
+      <h2>Registered pharmacist · पंजीकृत फार्मासिस्ट</h2>
+      <p class="card-note">The pharmacist whose registration covers sale at these premises.</p>
+
+      <div class="pharmacist">
+        <div class="avatar" id="pharmacistAvatar">HY<span>Photo</span></div>
+        <div class="pharmacist-text">
+          <p class="pharm-name" id="pharmacistName">—</p>
+          <p class="muted" id="pharmacistQual">—</p>
+          <p class="status-line" id="dutyStatus">—</p>
+        </div>
+      </div>
+
+      <dl class="kv">
+        <div><dt>Member / registration no.</dt><dd id="pharmMemberId">—</dd></div>
+        <div><dt>Council</dt><dd id="pharmCouncil">—</dd></div>
+        <div><dt>Declared duty hours</dt><dd id="pharmShifts">—</dd></div>
+      </dl>
+
+      <p class="hint" id="photoHint" hidden>
+        Photograph not yet published. A recent passport-size photo of the registered pharmacist
+        must be displayed here as per the FSDA circular.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>Company details · कंपनी विवरण</h2>
+      <p class="card-note">Legal entity holding the drug licences.</p>
+
+      <dl class="kv">
+        <div><dt>Legal name</dt><dd id="legalName">—</dd></div>
+        <div><dt>Trade name</dt><dd id="legalTradeName">—</dd></div>
+        <div><dt>Constitution</dt><dd id="constitution">—</dd></div>
+        <div><dt>CIN</dt><dd id="cin">—</dd></div>
+        <div><dt>GSTIN</dt><dd id="gstin">—</dd></div>
+        <div><dt>Issuing authority</dt><dd id="authority">—</dd></div>
+      </dl>
+
+      <h3 class="sub-head">Directors</h3>
+      <ul class="director-list" id="directorList"></ul>
+    </section>
+  </div>
+
+  <!-- ================= LICENCES ================= -->
+  <section aria-labelledby="licenceHeading" class="licence-section">
+    <h2 class="section-title" id="licenceHeading">
+      Drug licences · औषधि लाइसेंस
+    </h2>
+    <p class="section-note">
+      All three licences are issued for the same licensed premises and the same File No.
+      <strong id="commonFileNo">—</strong>.
+    </p>
+    <div class="grid-3" id="licenceList"></div>
+  </section>
+
+  <!-- ================= CHECKLIST + CONDITIONS ================= -->
+  <div class="grid-2">
+
+    <section class="card">
+      <h2>Compliance checklist</h2>
+      <p class="card-note">Status verified at the time this page was last published.</p>
+      <ul class="checklist" id="checklist"></ul>
+    </section>
+
+    <section class="card">
+      <h2>Licence conditions</h2>
+      <p class="card-note">Standing conditions attached to the licences above.</p>
+      <ul class="condition-list" id="conditionList"></ul>
+    </section>
+  </div>
+
+  <!-- ================= STOCK / PTR-PTC ================= -->
+  <section class="card" id="stockCard">
+    <div class="card-head">
+      <div>
+        <h2>Medicine stock &amp; price list · दवा स्टॉक</h2>
+        <p class="card-note">
+          Medicine, brand, generic, manufacturer, purchase price (PTR), selling price (PTC) and
+          current availability. Refreshed every 7 days.
+        </p>
+      </div>
+      <div class="refresh-badge" id="refreshBadge">—</div>
+    </div>
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Medicine / Brand</th>
+            <th>Generic name</th>
+            <th>Manufacturer</th>
+            <th>Pack</th>
+            <th class="num">PTR (₹)</th>
+            <th class="num">PTC (₹)</th>
+            <th class="num">MRP (₹)</th>
+            <th>Stock</th>
+          </tr>
+        </thead>
+        <tbody id="stockBody"></tbody>
+      </table>
+    </div>
+
+    <p class="stamp" id="stockStamp"></p>
+  </section>
+
+  <!-- ================= COUNTER POSTER ================= -->
+  <section class="poster-block" aria-labelledby="posterHeading">
+    <div class="poster-tools">
+      <div>
+        <h2 class="section-title" id="posterHeading">Counter poster · काउंटर पोस्टर</h2>
+        <p class="section-note">
+          A4 print-ready. Display at the billing counter with the QR visible to customers and
+          inspecting officers.
+        </p>
+      </div>
+      <button class="btn" id="printPosterBtn" type="button">Print A4 poster</button>
+    </div>
+
+    <div class="poster" id="poster">
+      <div class="poster-head">
+        <div>
+          <p class="poster-eyebrow">UP FSDA Compliance</p>
+          <p class="poster-name" id="posterName">LAPETOS PHARMACY</p>
+          <p class="poster-legal" id="posterLegal"></p>
+        </div>
+        <div class="poster-qr">
+          <canvas id="qrPoster" width="260" height="260" aria-label="QR code for this compliance page"></canvas>
+        </div>
+      </div>
+
+      <div class="poster-body">
+        <div class="poster-col">
+          <h3>Drug licences</h3>
+          <ul class="poster-licences" id="posterLicences"></ul>
+
+          <h3>GSTIN</h3>
+          <p class="poster-gstin" id="posterGstin">—</p>
+        </div>
+
+        <div class="poster-col">
+          <h3>Registered pharmacist</h3>
+          <p class="poster-pharmacist" id="posterPharmacist">—</p>
+          <p class="poster-small" id="posterPharmacistMeta">—</p>
+
+          <h3>Licensed premises</h3>
+          <p class="poster-small" id="posterAddress">—</p>
+        </div>
+      </div>
+
+      <div class="poster-foot">
+        <p class="poster-url" id="posterUrl">—</p>
+        <p class="poster-small">
+          Scan the QR code to view licences, pharmacist details, stock and PTR–PTC list.
+          <span id="posterUpdated"></span>
+        </p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <p>
+      This page has been published for inspection under UP FSDA Circular No.
+      <span id="circularNo2">—</span>. It is a public disclosure and does not replace the
+      statutory registers, cash memos or prescriptions maintained at the premises.
+    </p>
+    <p class="muted small">
+      Nodal contact: <span id="nodalOfficer">—</span> ·
+      <a id="phoneLink" href="#">—</a> ·
+      <a id="emailLink" href="#">—</a>
+    </p>
+    <p class="muted small">
+      Last updated: <strong id="lastPublished">—</strong> · Stock last verified:
+      <strong id="stockUpdatedFooter">—</strong>
+    </p>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
