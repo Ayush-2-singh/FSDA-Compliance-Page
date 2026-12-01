@@ -124,7 +124,6 @@
     var cap = document.createElement("span");
     cap.textContent = "Photo";
     avatar.appendChild(cap);
-    if ($("photoHint")) $("photoHint").hidden = false;
   }
 
   /* duty status */
